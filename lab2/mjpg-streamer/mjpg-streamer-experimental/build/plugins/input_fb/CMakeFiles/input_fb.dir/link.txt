@@ -1,0 +1,1 @@
+/usr/bin/cc -fPIC -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/input_fb.dir/link.d -shared -Wl,-soname,input_fb.so -o input_fb.so CMakeFiles/input_fb.dir/input_fb.c.o CMakeFiles/input_fb.dir/jpeg_utils.c.o  -ljpeg -lSM -lICE -lX11 -lXext

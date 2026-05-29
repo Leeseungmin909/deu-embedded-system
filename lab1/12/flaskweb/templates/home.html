@@ -1,0 +1,69 @@
+<html>
+<head>
+<title>My Schedule</title>
+<link href="/css/bootstrap.min.css" rel="stylesheet">
+<style>
+    body {
+        padding-top: 60px;
+    }
+</style>
+</head>
+<body>
+<div class="navbar navbar-inverse navbar-fixed-top">
+</div>
+<div class="container">
+    <p>
+        <a href="/page/done">Status</a>
+    </p>
+
+    <!-- 스케줄 추가 폼 -->
+    <h3>스케줄 추가</h3>
+    <form method="POST" action="/add">
+        <div class="form-group">
+            <input name="name" type="text" class="form-control" placeholder="스케줄 이름" required>
+        </div>
+        <div class="form-group">
+            <input name="deadline" type="date" class="form-control" required>
+        </div>
+        <div class="form-group">
+            <input name="description" type="text" class="form-control" placeholder="설명">
+        </div>
+        <button type="submit" class="btn btn-primary">추가</button>
+    </form>
+    <hr>
+
+    <table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Schedule Name</th>
+            <th>Deadline</th>
+            <th>Description</th>
+            <th>Complete?</th>
+            <th>삭제</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for schedule in schedules %}
+        <tr>
+            <td><a href="/page/{{schedule.id}}">{{schedule.name}}</a></td>
+            <td>{{schedule.deadline}}</td>
+            <td>{{schedule.description}}</td>
+            {% if schedule.complete %}
+            <td><i class="glyphicon glyphicon-ok"></i></td>
+            {% else %}
+            <td><i class="glyphicon glyphicon-remove"></i></td>
+            {% endif %}
+            <td>
+                <form method="POST" action="/delete/{{schedule.id}}">
+                    <button type="submit" class="btn btn-danger btn-xs">삭제</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+    </table>
+</div>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.2/jquery.min.js"></script>
+<script src="/js/bootstrap.min.js"></script>
+</body>
+</html>

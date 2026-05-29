@@ -1,0 +1,60 @@
+esphome:
+  name: livingroom
+  friendly_name: Living Room ESP32
+
+esp32:
+  board: esp32-s3-devkitc-1
+  framework:
+    type: arduino
+
+logger:
+
+api:
+
+ota:
+  platform: esphome
+
+wifi:
+  ssid: "Leeseungmin"
+  password: "13131313"
+
+  ap:
+    ssid: "Livingroom Fallback Hotspot"
+    password: "12345678"
+
+captive_portal:
+
+sensor:
+  - platform: dht
+    pin:
+      number: GPIO4
+      mode:
+        input: true
+        pullup: true
+    model: DHT22
+    temperature:
+      name: "DHT22 Temperature"
+      id: dht_temperature
+      on_value:
+        then:
+          - if:
+              condition:
+                lambda: 'return x >= 28.0;'
+              then:
+                - switch.turn_on: temp_led
+              else:
+                - if:
+                    condition:
+                      lambda: 'return x <= 27.0;'
+                    then:
+                      - switch.turn_off: temp_led
+    humidity:
+      name: "DHT22 Humidity"
+      id: dht_humidity
+    update_interval: 5s
+
+switch:
+  - platform: gpio
+    pin: GPIO2
+    name: "Temperature LED"
+    id: temp_led

@@ -1,0 +1,35 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>ESP32 제어</title>
+
+  <script>
+    var ledUri = "/led";
+
+    function ledControl() {
+      var request = new XMLHttpRequest();
+
+      request.open('POST', ledUri, true);
+      request.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+      request.send("toggle");
+
+      console.log("LED control request sent");
+    }
+
+    function sseChart() {
+      window.location.href = '/ssechart';
+    }
+  </script>
+</head>
+
+<body>
+  <h1>ESP32 제어</h1>
+
+  <h2>내장 LED 제어</h2>
+  <input type="button" onClick="ledControl()" value="ON/OFF" />
+
+  <h2>온도/습도 모니터링</h2>
+  <input type="button" onClick="sseChart()" value="모니터링" />
+</body>
+</html>

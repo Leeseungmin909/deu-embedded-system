@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>전화번호부 관리 서버</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ccc; padding: 10px; text-align: center; }
+        th { background-color: #f4f4f4; }
+        .input-group { margin-bottom: 10px; }
+        input { padding: 5px; margin-right: 10px; }
+        button { padding: 5px 15px; cursor: pointer; }
+    </style>
+    <script>
+        function loadContacts() {
+            fetch('/api/contacts')
+            .then(response => response.json())
+            .then(data => {
+                const tbody = document.getElementById('tableBody');
+                tbody.innerHTML = ''; 
+                
+                data.forEach(student => {
+                    tbody.innerHTML += `<tr>
+                        <td>${student.id}</td>
+                        <td>${student.name}</td>
+                        <td>${student.birth}</td>
+                        <td>${student.gender}</td>
+                        <td>${student.phone}</td>
+                    </tr>`;
+                });
+            });
+        }
+
+        function sendAction(method) {
+            const requestData = {
+                id: document.getElementById('s_id').value,
+                name: document.getElementById('s_name').value,
+                birth: document.getElementById('s_birth').value,
+                gender: document.getElementById('s_gender').value,
+                phone: document.getElementById('s_phone').value
+            };
+
+            fetch('/api/contacts', {
+                method: method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(requestData)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if(result.status === 'success') {
+                    document.getElementById('s_id').value = '';
+                    document.getElementById('s_phone').value = '';
+                    loadContacts(); 
+                } else {
+                    alert('오류 발생: ' + result.message);
+                }
+            });
+        }
+
+        window.onload = loadContacts;
+    </script>
+</head>
+<body>
+    <h2>전화번호부 관리 서버</h2>
+    
+    <div class="input-group">
+        ID: <input type="text" id="s_id" size="5">
+        이름: <input type="text" id="s_name" size="10">
+        생일: <input type="text" id="s_birth" size="15">
+        성별: <input type="text" id="s_gender" size="5">
+        전화번호: <input type="text" id="s_phone" size="15">
+    </div>
+    
+    <div class="input-group">
+        <button onclick="sendAction('POST')">번호 추가</button>
+        <button onclick="sendAction('PUT')">번호 수정(ID기준)</button>
+        <button onclick="sendAction('DELETE')">번호 삭제 (ID기준)</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th><th>이름</th><th>생년월일</th><th>성별</th><th>전화번호</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody">
+            <tr><td colspan="5">데이터 로딩 중...</td></tr>
+        </tbody>
+    </table>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta HTTP-EQUIV="CACHE-CONTROL" CONTENT="NO-CACHE" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <title>실시간 온도, 습도 측정기</title>
+
+  <script src="//code.jquery.com/jquery-1.11.1.min.js"></script>
+  <script src="//cdnjs.cloudflare.com/ajax/libs/highcharts/4.0.4/highcharts.js"></script>
+
+  <script>
+    var chart;
+    var chart2;
+    var socket;
+
+    function connectSocket() {
+      socket = new WebSocket("ws://" + location.host + "/ws");
+
+      socket.onopen = function() {
+        console.log("WebSocket connected");
+        socket.send(JSON.stringify({type: "join_web"}));
+      };
+
+      socket.onmessage = function(event) {
+        var msg = JSON.parse(event.data);
+
+        if (msg.type === "dht_chart") {
+          var t = new Date();
+
+          chartAddPoint([t.getTime(), Number(msg.temperature)]);
+          chart2AddPoint([t.getTime(), Number(msg.humidity)]);
+        }
+      };
+    }
+
+    function chartAddPoint(tval) {
+      var shift = chart.series[0].data.length > 20;
+      chart.series[0].addPoint(eval(tval), true, shift);
+    }
+
+    function chart2AddPoint(hval) {
+      var shift = chart2.series[0].data.length > 20;
+      chart2.series[0].addPoint(eval(hval), true, shift);
+    }
+
+    $(function() {
+      chart = new Highcharts.Chart({
+        chart: {
+          renderTo: 'temp',
+          defaultSeriesType: 'spline'
+        },
+        title: {
+          text: '실시간 온도 데이터'
+        },
+        xAxis: {
+          type: 'datetime',
+          tickPixelInterval: 120
+        },
+        yAxis: {
+          title: {
+            text: '온도 ( *C )'
+          }
+        },
+        series: [{
+          name: '온도',
+          data: []
+        }]
+      });
+
+      chart2 = new Highcharts.Chart({
+        chart: {
+          renderTo: 'humi',
+          defaultSeriesType: 'spline'
+        },
+        title: {
+          text: '실시간 습도 데이터'
+        },
+        xAxis: {
+          type: 'datetime',
+          tickPixelInterval: 120
+        },
+        yAxis: {
+          title: {
+            text: '습도 ( % )'
+          }
+        },
+        series: [{
+          name: '습도',
+          data: []
+        }]
+      });
+
+      connectSocket();
+    });
+  </script>
+</head>
+
+<body>
+  <div id="temp" style="width: 100%; height: 300px;"></div>
+  <div id="humi" style="width: 100%; height: 300px;"></div>
+</body>
+</html>
